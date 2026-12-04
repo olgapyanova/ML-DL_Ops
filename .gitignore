@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#папки с данными и временнными файлами
+data/
+.ipynb_checkpoints/
+
+#файлы с ключами
+secretkeys.py
+.env
