@@ -9,3 +9,15 @@ services:
       S3_FILE: ${S3_FILE}
     volumes:
       - ./artifacts:/app/artifacts
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile_api
+    volumes:
+      - ./artifacts:/app/artifacts
+    ports:
+      - "8000:8000"
+    depends_on:
+      train:
+        condition: service_completed_successfully
