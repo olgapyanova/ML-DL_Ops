@@ -1,0 +1,11 @@
+services:
+  train:
+    build: .
+    environment:
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_FILE: ${S3_FILE}
+    volumes:
+      - ./artifacts:/app/artifacts
