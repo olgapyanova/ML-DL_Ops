@@ -6,7 +6,7 @@ Pipeline, создать два Docker-контейнера (обучение и
 общим volume.
 
 ## Часть 1: создание и оформление репозитория, загрузка данных (Inside Airbnb).
-**Цель задания:** реализовать чтение датасета, оформить репозитарий для дальнейшей работы.
+**Цель задания:** реализовать чтение датасета, оформить репозиторий для дальнейшей работы.
 
 ### Источник данных
 Данные взяты из проекта **Inside Airbnb** (Лондон):
@@ -31,7 +31,7 @@ pip install boto3
 -  Разделение данных на train/validation/test;
 -  Предобработка признаков;
 -  Сравнение моделей, подбор гиперпараметров через GridSearchCV;
--  Расчет метрик на тестовой выборке (MAE, RMSE, R²);
+-  Расчет метрик на тестовой выборке (MAE, RMSE, R²).
 
 ## Часть 3: Воспроизводимость: sklearn Pipeline.
 **Цель задания:** Объединить предобработку признаков и модель в sklearn.pipeline.Pipeline.
@@ -57,3 +57,66 @@ pip install boto3
 ### Команды для запуска: 
 * docker compose build
 * docker compose up train
+
+## Часть 5: Docker API и Docker Compose.
+**Цель задания:** Добавить к проекту FastApi сервис предсказания: модель загружается из Docker volume без обучения, API принимает JSON с признаками и возвращает предсказанную стоимость аренды. 
+
+### Реализованные требования: 
+- Реализация POST /predict в Python-приложении FastAPI (predict.py): принимает JSON с признаками и возвращает предсказание (predicted_price);
+- Загрузка готового Pipeline из artifacts/model.pkl при старте API, без повторного обучения;
+- Сформирован отдельный Dockerfile для API (Dockerfile_api): установка зависимостей из requirements_api.txt, запуск uvicorn;
+- Подключение того же Docker volume, что и у сервиса обучения;
+- Сервис api в compose.yaml: проброс порта 8000:8000 и depends_on от сервиса train с condition: service_completed_successfully.
+
+### Команды для запуска: 
+* docker compose up --build (сначала запускается обучение, затем API; после строки Uvicorn running on http://0.0.0.0:8000 сервис готов принимать запросы)
+
+### Пример запроса №1: 
+```powershell
+$body = @'
+{
+  "latitude": 51.5,
+  "longitude": -0.12,
+  "accommodates": 2,
+  "bathrooms": 1.0,
+  "bedrooms": 1,
+  "beds": 1,
+  "minimum_nights": 3,
+  "neighbourhood_cleansed": "Camden",
+  "property_type": "Apartment",
+  "room_type": "Entire home/apt"
+}
+'@
+Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -Body $body -ContentType "application/json"
+```
+
+```text
+predicted_price
+---------------
+        195.06
+```
+
+### Пример запроса №2: 
+```powershell
+$body2 = @'
+{
+  "latitude": 51.54,
+  "longitude": -0.20,
+  "accommodates": 6,
+  "bathrooms": 2.0,
+  "bedrooms": 3,
+  "beds": 4,
+  "minimum_nights": 5,
+  "neighbourhood_cleansed": "Westminster",
+  "property_type": "Apartment",
+  "room_type": "Entire home/apt"
+}
+'@
+Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -Body $body2 -ContentType "application/json"
+```
+
+```text
+predicted_price
+---------------
+        381.71
+```
