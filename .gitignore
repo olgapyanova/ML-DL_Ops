@@ -225,6 +225,7 @@ __marimo__/
 #папки с данными и временнными файлами
 data/
 .ipynb_checkpoints/
+artifacts/
 
 #файлы с ключами
 secretkeys.py
