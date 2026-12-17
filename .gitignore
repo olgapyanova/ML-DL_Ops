@@ -227,6 +227,10 @@ data/
 .ipynb_checkpoints/
 artifacts/
 
+# MLflow
+mlruns/
+mlflow.db
+
 #файлы с ключами
 secretkeys.py
 .env
