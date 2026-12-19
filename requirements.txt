@@ -2,3 +2,5 @@ pandas
 scikit-learn
 numpy
 boto3
+pytest
+httpx
