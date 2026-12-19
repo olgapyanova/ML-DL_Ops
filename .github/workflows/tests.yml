@@ -2,7 +2,7 @@ name: CI Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "feature/ci" ]
   pull_request:
     branches: [ "main" ]
 
