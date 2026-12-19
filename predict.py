@@ -6,8 +6,9 @@ import pickle
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-# Путь внутри контейнера
-MODEL_PATH = Path(os.getenv("MODEL_DIR", "/app/artifacts/model.pkl"))
+# Папка с моделью: переопределяется переменной окружения MODEL_DIR, путь внутри контейнера - по умолчанию
+MODEL_DIR = Path(os.getenv("MODEL_DIR", "/app/artifacts"))
+MODEL_PATH = MODEL_DIR / "model.pkl"
 
 # Загрузка модели
 with MODEL_PATH.open("rb") as f:
@@ -35,4 +36,3 @@ def predict(features: ListingFeatures):
 
     pred = model.predict(X)
     return {"predicted_price": round(float(np.ravel(pred)[0]), 2)}
-
