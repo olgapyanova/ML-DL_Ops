@@ -1,12 +1,10 @@
 import importlib
 import sys
-from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 import train
 from conftest import NUM_FEATURES, CAT_FEATURES
-
-MODEL_DIR = Path("/app/artifacts")
 
 VALID_PAYLOAD = {
     "latitude": 51.51, "longitude": -0.13,
@@ -17,13 +15,17 @@ VALID_PAYLOAD = {
     "room_type": "Entire home/apt"}
 
 @pytest.fixture
-def client(small_df):
+def client(small_df, tmp_path, monkeypatch):
     """тест POST /predict через FastAPI TestClient"""
     X, y = train.prepare_data(small_df)
     pipe = train.build_pipeline(NUM_FEATURES, CAT_FEATURES)
     pipe.fit(X, y)
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    train.save_model(pipe, MODEL_DIR / "model.pkl")
+    
+    model_dir = tmp_path / "artifacts"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("MODEL_DIR", str(model_dir))
+    
+    train.save_model(pipe, model_dir / "model.pkl")
     sys.modules.pop("predict", None)
     predict = importlib.import_module("predict")
     return TestClient(predict.app)

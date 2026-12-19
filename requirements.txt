@@ -4,3 +4,4 @@ numpy
 boto3
 pytest
 httpx
+python-dotenv
