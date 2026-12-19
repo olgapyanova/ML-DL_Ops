@@ -1,13 +1,13 @@
+import os
 from pathlib import Path
 import pandas as pd
 import numpy as np
-
 import pickle
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 # Путь внутри контейнера
-MODEL_PATH = Path("/app/artifacts/model.pkl")
+MODEL_PATH = Path(os.getenv("MODEL_DIR", "/app/artifacts/model.pkl"))
 
 # Загрузка модели
 with MODEL_PATH.open("rb") as f:
