@@ -153,6 +153,35 @@ predicted_price
 **Цель задания:** Настроить автоматический запуск тестов в GitHub Actions при push и pull_request без использования Docker, S3, MLflow или обучения моделей.
 
 ### Реализованные требования: 
-- создан workflow, настроен при выполнении push и pull_request;
-- автоматизированная установка из requirements.txt, requirements_api.txt;
+- создан workflow, настроен при выполнении `push` и `pull_request`;
+- автоматизированная установка из `requirements.txt`, `requirements_api.txt`;
 - выполнен успешный запуск workflow, который доступен для проверки в GitHub Actions (без Docker, S3-секретов, MLflow-сервера или полного обучения модели).
+
+## Часть 4:  Streamlit
+**Цель задания:** Создать локальный интерфейс анализа результатов инференса.
+
+### Реализованные требования:
+- подготовлено работающее Streamlit-приложение (`streamlit_app.py`);
+- дашборд принимает два CSV файла: базовая выборка (с истинными ценами) и новая выборка для сравненяи;
+- показывает число объектов в каждой выборке и описательные статистики предсказаний;
+- подготовлены визуализации: показано распределение предсказаний по выборкам и оценка качества предсказаний;
+- сравнивает базовую и новую выборки по распределению предсказаний.
+
+### Подходы к формированию CSV файлов: 
+- CSV с предсказаниями генерируются скриптом `make_predictions.py` (загружает обученную модель из `artifacts/model.pkl`, применяет к данным и сохраняет предсказания (`listing_id`, `predicted_price`, `price`);
+- сами CSV файлы (`predictions_filtered.csv`, `predictions_new.csv`) в репозитории не размещены, поэтому перед запуском дашборда потребуется их сгенерировать.
+
+### Команды для запуска:
+#### 1) генерация CSV с предсказаниями (базовая выборка)
+* python -c "import pandas as pd; df = pd.read_csv('train.csv'); df[df['price'] <= df['price'].quantile(0.99)].to_csv('train_filtered.csv', index=False)"
+* python make_predictions.py --input train_filtered.csv --output predictions_filtered.csv
+
+#### 2) новая выборка (район Camden)
+* python -c "import pandas as pd; df = pd.read_csv('train.csv'); df[df['price'] <= df['price'].quantile(0.99)].query(\"neighbourhood_cleansed == 'Camden'\").to_csv('train_camden.csv', index=False)"
+* python make_predictions.py --input train_camden.csv --output predictions_new.csv
+
+##### 3) запуск дашборда
+* streamlit run streamlit_app.py
+
+### Демонстрация работы дашборда
+[Посмотреть видео (36 сек)](dashboard_demo.mp4)
